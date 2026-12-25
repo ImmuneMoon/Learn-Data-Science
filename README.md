@@ -169,26 +169,47 @@ You don't need to pin exact versions to learn. Install the current releases into
 ### 7.2 Set up a project with Jupyter
 These steps use Windows PowerShell. Use your own folder name.
 
+To open PowerShell, press the **Windows key**, type `powershell`, and press **Enter**. Use the same window for all five steps.
+
 1. Make a folder for the project and open it:
    ```powershell
    mkdir C:\Projects\first-analysis
    cd C:\Projects\first-analysis
    ```
+   `mkdir` makes the folder (and `C:\Projects` too, if it doesn't exist yet). `cd` moves this window into it, so the next commands work there.
+   - **Went well:** `mkdir` prints a short table with the new folder's name under **Name**, and after `cd` the prompt ends in `first-analysis>`.
+   - **If you see** "An item with the specified name ... already exists": the folder is already there. That's fine: run the `cd` line.
+   - **The window:** keep it open for the next steps.
 2. Create and activate a virtual environment:
    ```powershell
    py -m venv .venv
    .\.venv\Scripts\Activate.ps1
    ```
    If PowerShell says **running scripts is disabled on this system**, see [Section 7 of the Python and Node Tool Environments guide](https://github.com/ImmuneMoon/Python-and-Node-Tool-Environments#7-activate-a-venv-and-the-powershell-script-error).
+
+   `py -m venv .venv` makes a virtual environment (a private copy of Python for this project) in a folder called `.venv`. `.\.venv\Scripts\Activate.ps1` switches this window over to it, so packages install into the project only.
+   - **Went well:** the first line prints nothing; after the second, the prompt starts with `(.venv)`.
+   - **If you see** "The term 'py' is not recognized": Python isn't installed. Install it as Section 4 says, close PowerShell, open a new window, `cd` back into the folder, and try again.
+   - **The window:** keep it open. If you close it, open PowerShell again, run the `cd` line from step 1, then the `Activate.ps1` line, before any later step.
 3. Install the data stack. pandas installs NumPy for you:
    ```powershell
    python -m pip install jupyterlab pandas matplotlib scikit-learn
    ```
+   `python -m pip install` runs pip, Python's package installer, using the virtual environment's Python, and downloads the four packages named after it, plus everything they need.
+   - **Went well:** it downloads for a minute or more, then ends with a long line starting `Successfully installed`.
+   - **If you see** "Could not find a version that satisfies the requirement" for one of the packages: it may not support your Python version yet. Read the package's install page, or use the browser options below until it does.
+   - **The window:** keep it open for step 4.
 4. Start JupyterLab. It opens in your browser:
    ```powershell
    jupyter lab
    ```
+   `jupyter lab` starts a small local server and opens JupyterLab in your web browser.
+   - **Went well:** a browser tab opens on JupyterLab's **Launcher**. In PowerShell, the lines include `Or copy and paste one of these URLs:` followed by an address starting `http://localhost:8888/lab?token=` (the port number can differ). If no tab opens, copy that whole address into your browser's address bar. The token in it works like a password for this session, so don't share it.
+   - **If you see** "The term 'jupyter' is not recognized": the virtual environment isn't active, or step 3 didn't finish. Activate it and run step 3 again.
+   - **The window:** keep it open the whole time you use JupyterLab. Closing it stops JupyterLab, and the notebook tab stops working.
 5. Click **Python 3** under **Notebook** to create a new notebook. To stop JupyterLab later, close the tab and press **Ctrl+C** in the terminal.
+
+   When you press **Ctrl+C**, JupyterLab asks whether to shut down the server, with a `(y/[n])` choice (unsure of the exact wording). Type `y` and press **Enter** to stop it; `n`, or just **Enter**, keeps it running. Save your notebook first (**Ctrl+S** in the notebook tab). Once you're back at the prompt, the window can be closed.
 
 On macOS and Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` instead. For the classic interface, install `notebook` and run `jupyter notebook`.
 
@@ -196,6 +217,13 @@ On macOS and Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` 
 
 ### 7.3 A first analysis
 Put any CSV file in your project folder (Section 11 lists free datasets) and change `data.csv` and the column name to match yours. Run each block in its own notebook cell.
+
+To copy the file in, open File Explorer (**Windows key + E**), find the CSV (downloads land in **Downloads**), right-click it, choose **Copy**, then open `C:\Projects\first-analysis` (or your own folder) and press **Ctrl+V**. In the notebook tab in your browser, click in a cell, paste a block, and press **Shift+Enter** to run it; a new empty cell appears below for the next block.
+
+What to look for:
+- **Went well:** a table of numbers under the first cell, and a bar-like chart (a histogram) under the last one. A cell only shows the result of its last line, plus anything printed, so `df.info()`'s text and `df.describe()`'s table appear but `df.head()`'s table doesn't. Put `df.head()` in a cell of its own to see it.
+- **If you see** `FileNotFoundError` naming `data.csv`: the file isn't in the project folder, or its name is different. Fix the name in the code to match the file exactly.
+- **If you see** `KeyError: 'price'`: your file has no column called `price`. Use a column name from `df.info()`'s list, spelled exactly the same.
 
 ```python
 import pandas as pd
@@ -253,6 +281,10 @@ predictions = model.predict(X_test)      # predict the unseen rows
 print(accuracy_score(y_test, predictions))
 ```
 
+Run it in a notebook cell (Section 7.2 and 7.3 show how: paste it in and press **Shift+Enter**).
+- **Went well:** one number between 0 and 1, close to 1 (unsure of the exact value). It's the share of test rows the model got right: `1.0` would be all of them.
+- **If you see** `ModuleNotFoundError: No module named 'sklearn'`: scikit-learn isn't installed in this project's virtual environment. Run step 3 of Section 7.2 again, then restart JupyterLab.
+
 Every scikit-learn model works the same way: create it, call `fit()` on training data, then `predict()`. Its [Getting Started page](https://scikit-learn.org/stable/getting_started.html) adds pipelines, cross-validation and parameter search.
 
 **Free ways to go further:**
@@ -269,6 +301,8 @@ These edX courses fit the path above. You can also [search all edX data science 
 | **[Programming for Data Science](https://www.edx.org/learn/data-science/university-of-adelaide-programming-for-data-science)** | University of Adelaide (AdelaideX) | About 10 weeks at 8 to 10 hours a week, self-paced | Yes | $199 | Teaches programming and simple data visualization using **Processing**, not Python. |
 | **[Python Data Science Professional Certificate](https://www.edx.org/professional-certificate/ibm-python-data-science)** | IBM | 6 courses, about 6 months | Yes, course by course | $574 for the program, or $516.60 when bought together | Python basics, a Python project, analyzing and visualizing data, machine learning, and a capstone. Uses pandas, NumPy, matplotlib, seaborn and scikit-learn. |
 | **[SQL for Data Science](https://www.edx.org/learn/data-science/ibm-sql-for-data-science)** | IBM | 4 weeks, self-paced | Yes | $99 | SQL for getting data out of databases. Also offers an IBM skill badge. |
+
+**How to sign up.** Click the course's name in the table to open its page on edX in your browser. Click the enroll button on the page (unsure of its exact label), sign in or create a free edX account when asked, and pick the free audit option or the paid certificate.
 
 **What auditing gets you.** On edX, choosing **Audit course** is free. According to edX's help pages, audit access ends after the course's expected length, graded assignments are for paid learners only, and you don't get a certificate. You can still upgrade later. If you need more time or the certificate, pay; if you just want to learn, audit.
 

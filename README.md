@@ -221,7 +221,7 @@ Put any CSV file in your project folder (Section 11 lists free datasets) and cha
 To copy the file in, open File Explorer (**Windows key + E**), find the CSV (downloads land in **Downloads**), right-click it, choose **Copy**, then open `C:\Projects\first-analysis` (or your own folder) and press **Ctrl+V**. In the notebook tab in your browser, click in a cell, paste a block, and press **Shift+Enter** to run it; a new empty cell appears below for the next block.
 
 What to look for:
-- **Went well:** a table of numbers under the first cell, and a bar-like chart (a histogram) under the last one. A cell only shows the result of its last line, plus anything printed, so `df.info()`'s text and `df.describe()`'s table appear but `df.head()`'s table doesn't. Put `df.head()` in a cell of its own to see it.
+- **Went well:** the file's first five rows as a table under the first cell, `df.info()`'s list of columns and a table of numbers under the second, and a bar-like chart (a histogram) under the last one. A cell only shows the result of its last line, plus anything printed, which is why each table gets a cell of its own.
 - **If you see** `FileNotFoundError` naming `data.csv`: the file isn't in the project folder, or its name is different. Fix the name in the code to match the file exactly.
 - **If you see** `KeyError: 'price'`: your file has no column called `price`. Use a column name from `df.info()`'s list, spelled exactly the same.
 
@@ -230,9 +230,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 df = pd.read_csv("data.csv")
-
 df.head()          # the first five rows
-df.info()          # column names, types and missing values
+```
+
+```python
+df.info()          # column names, types and missing values (printed)
 df.describe()      # count, mean, spread, min and max of number columns
 ```
 
@@ -243,9 +245,12 @@ df.isna().sum()
 ```
 
 ```python
-# Summarize one column, then chart it
+# Summarize one column
 df["price"].describe()
+```
 
+```python
+# Chart it
 df["price"].plot(kind="hist", bins=30, title="Price distribution")
 plt.xlabel("Price")
 plt.show()
